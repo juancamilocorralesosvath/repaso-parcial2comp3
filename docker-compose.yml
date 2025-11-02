@@ -1,0 +1,31 @@
+version: '3.8'
+
+# Definición de los servicios (contenedores) que se van a ejecutar.
+services:
+  # Nombre de nuestro servicio de base de datos.
+  postgres_db_repaso_parcial2:
+    # Usamos la imagen oficial de PostgreSQL, versión 15. Es buena práctica fijar una versión.
+    image: postgres:15
+    # Nombre que le daremos al contenedor para identificarlo fácilmente.
+    container_name: nestjs_exam_db
+    # Política de reinicio. 'unless-stopped' reinicia el contenedor si se cae, a menos que lo detengas manualmente.
+    restart: unless-stopped
+    # Mapeo de puertos. Expone el puerto 5432 del contenedor al puerto 5432 de tu máquina local.
+    # Formato: <PUERTO_LOCAL>:<PUERTO_CONTENEDOR>
+    ports:
+      - "5435:5432"
+    # Variables de entorno para configurar la base de datos PostgreSQL.
+    # Estas variables son leídas desde el archivo .env para no exponerlas aquí.
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    # Volúmenes para persistir los datos.
+    # Esto asegura que los datos de tu base de datos no se borren si el contenedor se elimina o se reinicia.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+# Definición de los volúmenes nombrados.
+volumes:
+  postgres_data:
+    # Dejarlo vacío es suficiente para que Docker gestione el volumen por nosotros.

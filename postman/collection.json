@@ -1,0 +1,347 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+		"name": "NestJS Combat Exam",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Setup",
+			"item": [
+				{
+					"name": "Create Player 1 (Ryu)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Player created successfully\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"pm.environment.set(\"player1_id\", response.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ryu\",\n    \"health_points\": 100\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/players",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"players"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Player 2 (Ken)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Player created successfully\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"pm.environment.set(\"player2_id\", response.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ken\",\n    \"health_points\": 100\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/players",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"players"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Game Flow",
+			"item": [
+				{
+					"name": "Create Session",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Session created successfully\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"pm.environment.set(\"session_id\", response.id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"player1_id\": {{player1_id}},\n    \"player2_id\": {{player2_id}},\n    \"max_rounds\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/sessions",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Round 1 ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Session details retrieved\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"const round1 = response.rounds.find(r => r.round_number === 1);",
+									"if (round1) {",
+									"    pm.environment.set(\"round1_id\", round1.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/sessions/{{session_id}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"sessions",
+								"{{session_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Player 1 Move (Attack)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"player_id\": {{player1_id}},\n    \"round_id\": {{round1_id}},\n    \"move_type\": \"Ataque\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/moves",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"moves"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Player 2 Move (Defense) -> Resolves Round 1",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"player_id\": {{player2_id}},\n    \"round_id\": {{round1_id}},\n    \"move_type\": \"Defensa\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/moves",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"moves"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Verification",
+			"item": [
+				{
+					"name": "Check Player 2 Health (Should be 90)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/players/{{player2_id}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"players",
+								"{{player2_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Check Session State (Should have 2 rounds now)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"const round2 = response.rounds.find(r => r.round_number === 2);",
+									"if (round2) {",
+									"    pm.environment.set(\"round2_id\", round2.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/sessions/{{session_id}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"sessions",
+								"{{session_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Business Rule Tests (Fail Cases)",
+			"item": [
+				{
+					"name": "FAIL - Player 1 tries to move again in Round 1",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"player_id\": {{player1_id}},\n    \"round_id\": {{round1_id}},\n    \"move_type\": \"Ataque\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/moves",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"moves"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "FAIL - Player 1 tries to repeat move in Round 2",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"player_id\": {{player1_id}},\n    \"round_id\": {{round2_id}},\n    \"move_type\": \"Ataque\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/moves",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"moves"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
